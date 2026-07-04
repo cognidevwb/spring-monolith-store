@@ -1,0 +1,23 @@
+# One datasource for the whole monolith — every domain's tables live in the
+# SAME schema and are joined freely. Decomposing to database-per-service means
+# splitting this one connection into five, plus an event backbone for the
+# cross-context writes that the shared transactions do today.
+spring:
+  application:
+    name: store-monolith
+  datasource:
+    url: jdbc:postgresql://localhost:5432/store
+    username: store
+    password: store
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+  mail:
+    host: localhost
+    port: 1025
+
+server:
+  port: 8080
