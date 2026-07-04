@@ -1,6 +1,6 @@
 # One datasource for the whole monolith — every domain's tables live in the
 # SAME schema and are joined freely. Decomposing to database-per-service means
-# splitting this one connection into five, plus an event backbone for the
+# splitting this one connection into eight, plus an event backbone for the
 # cross-context writes that the shared transactions do today.
 spring:
   application:
@@ -21,3 +21,9 @@ spring:
 
 server:
   port: 8080
+
+# App-level knobs — shared config namespace for every domain in the jar.
+store:
+  inventory:
+    low-stock-threshold: 10
+    ops-email: ops@acme-store.example

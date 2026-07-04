@@ -41,3 +41,36 @@ CREATE TABLE payment (
     status     VARCHAR(32) NOT NULL,
     charged_at TIMESTAMP NOT NULL
 );
+
+CREATE TABLE inventory_item (
+    id                BIGSERIAL PRIMARY KEY,
+    product_id        BIGINT NOT NULL REFERENCES product(id), -- inventory -> catalog
+    warehouse_code    VARCHAR(32) NOT NULL,
+    quantity_on_hand  INTEGER NOT NULL DEFAULT 0,
+    quantity_reserved INTEGER NOT NULL DEFAULT 0,
+    updated_at        TIMESTAMP NOT NULL,
+    UNIQUE (product_id, warehouse_code)
+);
+
+CREATE TABLE shipment (
+    id              BIGSERIAL PRIMARY KEY,
+    order_id        BIGINT NOT NULL REFERENCES orders(id),    -- shipping -> ordering
+    warehouse_code  VARCHAR(32) NOT NULL,                     -- shipping -> inventory (implicit)
+    carrier         VARCHAR(64) NOT NULL,
+    tracking_number VARCHAR(64),
+    status          VARCHAR(32) NOT NULL,
+    created_at      TIMESTAMP NOT NULL,
+    shipped_at      TIMESTAMP
+);
+
+-- Every context writes here: ordering, payment, inventory, shipping.
+-- No FK on purpose — "generic" entity_type + entity_id, the classic
+-- shared-audit-table pattern that becomes an event stream after the split.
+CREATE TABLE audit_log (
+    id          BIGSERIAL PRIMARY KEY,
+    event_type  VARCHAR(64) NOT NULL,
+    entity_type VARCHAR(64) NOT NULL,
+    entity_id   BIGINT,
+    detail      VARCHAR(1000) NOT NULL,
+    occurred_at TIMESTAMP NOT NULL
+);

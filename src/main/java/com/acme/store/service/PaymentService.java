@@ -16,9 +16,11 @@ public class PaymentService {
     private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
 
     private final PaymentRepository payments;
+    private final AuditService auditService;   // cross-cutting write into the shared audit_log
 
-    public PaymentService(PaymentRepository payments) {
+    public PaymentService(PaymentRepository payments, AuditService auditService) {
         this.payments = payments;
+        this.auditService = auditService;
     }
 
     /** Authorize + capture a charge for an order. */
@@ -28,7 +30,10 @@ public class PaymentService {
         p.setOrder(order);
         p.setAmount(amount);
         p.setStatus("CAPTURED");
+        Payment saved = payments.save(p);
+        auditService.record("PAYMENT_CAPTURED", "Payment", saved.getId(),
+            "order " + order.getId() + " amount " + amount);
         log.info("charged {} for order {}", amount, order.getId());
-        return payments.save(p);
+        return saved;
     }
 }

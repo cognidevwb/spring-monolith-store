@@ -1,6 +1,7 @@
 package com.acme.store.service;
 
 import com.acme.store.model.Order;
+import com.acme.store.model.Shipment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.mail.SimpleMailMessage;
@@ -31,5 +32,26 @@ public class NotificationService {
         msg.setText("Thanks! Your order of " + order.getTotalAmount() + " is confirmed.");
         mail.send(msg);
         log.info("sent confirmation for order {} to {}", order.getId(), email);
+    }
+
+    /** Called directly by the shipping context on dispatch. */
+    public void sendShipmentUpdate(Shipment shipment, String email) {
+        SimpleMailMessage msg = new SimpleMailMessage();
+        msg.setTo(email);
+        msg.setSubject("Order " + shipment.getOrder().getId() + " shipped");
+        msg.setText("Your order is on its way with " + shipment.getCarrier()
+            + ". Tracking number: " + shipment.getTrackingNumber());
+        mail.send(msg);
+        log.info("sent shipment update for shipment {} to {}", shipment.getId(), email);
+    }
+
+    /** Called by batch jobs (e.g. the nightly low-stock sweep) to reach ops. */
+    public void sendOpsAlert(String toAddress, String subject, String body) {
+        SimpleMailMessage msg = new SimpleMailMessage();
+        msg.setTo(toAddress);
+        msg.setSubject(subject);
+        msg.setText(body);
+        mail.send(msg);
+        log.info("sent ops alert '{}' to {}", subject, toAddress);
     }
 }
